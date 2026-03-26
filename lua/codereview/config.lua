@@ -27,7 +27,7 @@
 
 ---@class codereview.config.AI
 ---@field enabled? boolean enable AI Review (default: `true`)
----@field provider? "claude_cli"|"anthropic"|"openai"|"ollama"|"custom_cmd" AI Provider to use
+---@field provider? "claude_cli"|"anthropic"|"openai"|"ollama"|"custom_cmd"|"custom_url" AI Provider to use
 ---@field review_level? "info"|"suggestion"|"warning"|"error" controls the verbosity of AI code reviews (default: `info`)
 ---@field max_file_size? integer skip files larger than N lines (0 = unlimited) (default: 500)
 ---@field claude_cli? codereview.config.ai.ClaudeCli Claude CLI options
@@ -35,6 +35,7 @@
 ---@field openai? codereview.config.ai.OpenAI OpenAI API options
 ---@field ollama? codereview.config.ai.Ollama Ollama options
 ---@field custom_cmd? codereview.config.ai.CustomCmd Custom command options
+---@field custom_url? codereview.config.ai.CustomUrl
 
 ---@class codereview.config.ai.ClaudeCli
 ---@field cmd? string Claude CLI command (default: `claude_cli`)
@@ -57,7 +58,18 @@
 ---@field cmd? string shell command
 ---@field args? string[] command-line arguments
 
+---@class codereview.config.ai.CustomUrl
+---@field url? string Ollama model name
+---@field base_payload? table Custom default payload
+---@field headers? table Custom headers
+---@field prompt_key? string the property name of the json body defaults to prompt
+---@field on_success function
+
 local M = {}
+
+local function do_nothing(response)
+  return response
+end
 
 ---@type codereview.Config
 local defaults = {
@@ -81,6 +93,7 @@ local defaults = {
     openai = { api_key = nil, model = "gpt-4o", base_url = nil },
     ollama = { model = "llama3", base_url = "http://localhost:11434" },
     custom_cmd = { cmd = nil, args = {} },
+    custom_url = { url = nil, base_payload = {}, headers = {}, on_success = do_nothing, prompt_key = nil }
   },
   keymaps = {},
 }
@@ -112,7 +125,7 @@ local function validate(c)
     c.ai.review_level = "info"
   end
   c.ai.max_file_size = math.max(0, c.ai.max_file_size or 500)
-  local valid_providers = { claude_cli = true, anthropic = true, openai = true, ollama = true, custom_cmd = true }
+  local valid_providers = { claude_cli = true, anthropic = true, openai = true, ollama = true, custom_cmd = true, custom_url = true }
   if not valid_providers[c.ai.provider] then
     c.ai.provider = "claude_cli"
   end

@@ -6,6 +6,7 @@ local valid_providers = {
   openai = "codereview.ai.providers.openai",
   ollama = "codereview.ai.providers.ollama",
   custom_cmd = "codereview.ai.providers.custom_cmd",
+  custom_url = "codereview.ai.providers.custom_url"
 }
 
 function M.get()
