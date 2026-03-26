@@ -180,8 +180,23 @@ function M.filter_unchanged_lines(suggestions, diffs)
   return kept
 end
 
+--- @param review codereview.providers.github.PullRequest
+--- @return table<string>
+local function with_additional_prompt(review)
+  local ai_config = require("codereview.config").get().ai
+  if ai_config == nil then
+    return {}
+  end
+  local additional_prompt_builder = ai_config.prompt_builder
+  if additional_prompt_builder and type(additional_prompt_builder) == "function" then
+    return additional_prompt_builder(review) or {}
+  end
+  return {}
+end
+
 function M.build_review_prompt(review, diffs)
   local parts = {
+    unpack(with_additional_prompt(review)),
     "You are reviewing a merge request.",
     "",
     "## MR Title",
@@ -345,6 +360,7 @@ end
 function M.build_file_review_prompt(review, file, summaries, content)
   local path = file.new_path or file.old_path
   local parts = {
+    unpack(with_additional_prompt(review)),
     "You are reviewing a single file in a merge request.",
     "",
     "## MR Title",
@@ -426,6 +442,7 @@ end
 
 function M.build_summary_prompt(review, diffs)
   local parts = {
+    unpack(with_additional_prompt(review)),
     "You are summarizing changes in a merge request for context.",
     "",
     "## MR Title",

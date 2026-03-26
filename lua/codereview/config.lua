@@ -35,6 +35,7 @@
 ---@field openai? codereview.config.ai.OpenAI OpenAI API options
 ---@field ollama? codereview.config.ai.Ollama Ollama options
 ---@field custom_cmd? codereview.config.ai.CustomCmd Custom command options
+---@field prompt_builder? fun(review:codereview.providers.github.PullRequest):table<string>
 
 ---@class codereview.config.ai.ClaudeCli
 ---@field cmd? string Claude CLI command (default: `claude_cli`)

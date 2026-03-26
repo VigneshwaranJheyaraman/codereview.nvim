@@ -1,5 +1,23 @@
 local M = {}
 
+--- @class codereview.providers.types.PullRequest
+--- @field id number
+--- @field title string
+--- @field author string
+--- @field source_branch string
+--- @field target_branch string
+--- @field state "open" | "closed"
+--- @field head_sha string
+--- @field base_sha string
+--- @field start_sha string
+--- @field web_url string
+--- @field description string
+--- @field sha string?
+--- @field merge_status "can_be_merged" | "cannot_be_merged"
+--- @field updated_at string
+--- @field repo string
+
+--- @return codereview.providers.types.PullRequest
 function M.normalize_review(raw)
   return {
     id = raw.id,
@@ -19,6 +37,7 @@ function M.normalize_review(raw)
     sha = raw.sha or raw.head_sha,
     merge_status = raw.merge_status,
     updated_at = raw.updated_at,
+    repo = raw.repo
   }
 end
 

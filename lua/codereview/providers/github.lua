@@ -65,6 +65,7 @@ end
 
 --- Maps a GitHub PR object to the normalized Review shape.
 --- GitHub has no separate start_sha — use base.sha for both base_sha and start_sha.
+--- @return codereview.providers.types.PullRequest
 function M.normalize_pr(pr)
   local merge_status
   if pr.mergeable == true then
@@ -88,6 +89,7 @@ function M.normalize_pr(pr)
     sha = type(pr.head) == "table" and pr.head.sha or nil,
     merge_status = merge_status,
     updated_at = pr.updated_at,
+    repo = type(pr.head) == "table" and type(pr.head.repo) == "table" and pr.head.repo.full_name or ""
   })
 end
 
@@ -494,7 +496,7 @@ function M.reply_to_discussion(client, ctx, review, discussion_id, body)
 
   if M._pending_review_id then
     local path_url =
-      string.format("/repos/%s/%s/pulls/%d/reviews/%d/comments", owner, repo, review.id, M._pending_review_id)
+        string.format("/repos/%s/%s/pulls/%d/reviews/%d/comments", owner, repo, review.id, M._pending_review_id)
     return client.post(ctx.base_url, path_url, {
       body = { body = body, in_reply_to = tonumber(discussion_id) },
       headers = headers,
@@ -863,7 +865,7 @@ function M.publish_review(client, ctx, review, opts)
   end
 
   local submit_path =
-    string.format("/repos/%s/%s/pulls/%d/reviews/%d/events", owner, repo, review.id, M._pending_review_id)
+      string.format("/repos/%s/%s/pulls/%d/reviews/%d/events", owner, repo, review.id, M._pending_review_id)
   local result, post_err = client.post(ctx.base_url, submit_path, { body = payload, headers = headers })
   M._pending_review_id = nil
   M._pending_review_node_id = nil
